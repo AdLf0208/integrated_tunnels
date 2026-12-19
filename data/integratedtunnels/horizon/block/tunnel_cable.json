@@ -5,8 +5,7 @@
     "part_north": "none",
     "part_south": "none",
     "part_up": "none",
-    "part_west": "none",
-    "status": "inactive"
+    "part_west": "none"
   },
   "item": true,
   "properties": {
@@ -37,7 +36,8 @@
         "importer_item",
         "exporter_item",
         "importer_fluid",
-        "exporter_fluid"
+        "exporter_fluid",
+        "interface_item"
       ]
     },
     "part_east": {
@@ -47,7 +47,8 @@
         "importer_item",
         "exporter_item",
         "importer_fluid",
-        "exporter_fluid"
+        "exporter_fluid",
+        "interface_item"
       ]
     },
     "part_north": {
@@ -57,7 +58,8 @@
         "importer_item",
         "exporter_item",
         "importer_fluid",
-        "exporter_fluid"
+        "exporter_fluid",
+        "interface_item"
       ]
     },
     "part_south": {
@@ -67,7 +69,8 @@
         "importer_item",
         "exporter_item",
         "importer_fluid",
-        "exporter_fluid"
+        "exporter_fluid",
+        "interface_item"
       ]
     },
     "part_up": {
@@ -77,7 +80,8 @@
         "importer_item",
         "exporter_item",
         "importer_fluid",
-        "exporter_fluid"
+        "exporter_fluid",
+        "interface_item"
       ]
     },
     "part_west": {
@@ -87,14 +91,8 @@
         "importer_item",
         "exporter_item",
         "importer_fluid",
-        "exporter_fluid"
-      ]
-    },
-    "status": {
-      "type": "enum",
-      "values": [
-        "inactive",
-        "active"
+        "exporter_fluid",
+        "interface_item"
       ]
     }
   },

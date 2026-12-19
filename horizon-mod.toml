@@ -1,6 +1,6 @@
 id = "integratedtunnels"
 name = "Integrated Tunnels"
-version = "0.2.3"
+version = "0.2.17"
 description = """A port of Integrated Tunnels for Horizon: an Item Importer part on a tunnel cable
 face pulls items out of the inventory behind that face into the cable network's item store, and an
 Item Exporter part hands them on into the inventory behind its own face; a Fluid Importer and a
@@ -22,5 +22,5 @@ capabilities = ["registries"]
 
 [native]
 game = "26.3"
-horizon = "0a875da91dbb0fdcb7ba8c42c11341aa229af51a"
+horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"
 mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
