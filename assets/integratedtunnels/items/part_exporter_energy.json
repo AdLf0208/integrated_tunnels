@@ -1,0 +1,6 @@
+{
+  "model": {
+    "model": "integratedtunnels:item/part_exporter_energy",
+    "type": "minecraft:model"
+  }
+}

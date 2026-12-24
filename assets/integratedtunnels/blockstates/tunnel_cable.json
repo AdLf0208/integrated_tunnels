@@ -11,18 +11,7 @@
         "x": 270
       },
       "when": {
-        "part_down": "importer_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_item_inactive",
-        "x": 270
-      },
-      "when": {
-        "part_down": "importer_item",
-        "status": "inactive"
+        "part_down": "importer_item"
       }
     },
     {
@@ -31,18 +20,7 @@
         "x": 90
       },
       "when": {
-        "part_up": "importer_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_item_inactive",
-        "x": 90
-      },
-      "when": {
-        "part_up": "importer_item",
-        "status": "inactive"
+        "part_up": "importer_item"
       }
     },
     {
@@ -51,18 +29,7 @@
         "y": 180
       },
       "when": {
-        "part_north": "importer_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_item_inactive",
-        "y": 180
-      },
-      "when": {
-        "part_north": "importer_item",
-        "status": "inactive"
+        "part_north": "importer_item"
       }
     },
     {
@@ -70,17 +37,7 @@
         "model": "integratedtunnels:block/part_importer_item_active"
       },
       "when": {
-        "part_south": "importer_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_item_inactive"
-      },
-      "when": {
-        "part_south": "importer_item",
-        "status": "inactive"
+        "part_south": "importer_item"
       }
     },
     {
@@ -89,18 +46,7 @@
         "y": 90
       },
       "when": {
-        "part_west": "importer_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_item_inactive",
-        "y": 90
-      },
-      "when": {
-        "part_west": "importer_item",
-        "status": "inactive"
+        "part_west": "importer_item"
       }
     },
     {
@@ -109,18 +55,7 @@
         "y": 270
       },
       "when": {
-        "part_east": "importer_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_item_inactive",
-        "y": 270
-      },
-      "when": {
-        "part_east": "importer_item",
-        "status": "inactive"
+        "part_east": "importer_item"
       }
     },
     {
@@ -129,18 +64,7 @@
         "x": 270
       },
       "when": {
-        "part_down": "exporter_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_item_inactive",
-        "x": 270
-      },
-      "when": {
-        "part_down": "exporter_item",
-        "status": "inactive"
+        "part_down": "exporter_item"
       }
     },
     {
@@ -149,18 +73,7 @@
         "x": 90
       },
       "when": {
-        "part_up": "exporter_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_item_inactive",
-        "x": 90
-      },
-      "when": {
-        "part_up": "exporter_item",
-        "status": "inactive"
+        "part_up": "exporter_item"
       }
     },
     {
@@ -169,18 +82,7 @@
         "y": 180
       },
       "when": {
-        "part_north": "exporter_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_item_inactive",
-        "y": 180
-      },
-      "when": {
-        "part_north": "exporter_item",
-        "status": "inactive"
+        "part_north": "exporter_item"
       }
     },
     {
@@ -188,17 +90,7 @@
         "model": "integratedtunnels:block/part_exporter_item_active"
       },
       "when": {
-        "part_south": "exporter_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_item_inactive"
-      },
-      "when": {
-        "part_south": "exporter_item",
-        "status": "inactive"
+        "part_south": "exporter_item"
       }
     },
     {
@@ -207,18 +99,7 @@
         "y": 90
       },
       "when": {
-        "part_west": "exporter_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_item_inactive",
-        "y": 90
-      },
-      "when": {
-        "part_west": "exporter_item",
-        "status": "inactive"
+        "part_west": "exporter_item"
       }
     },
     {
@@ -227,18 +108,7 @@
         "y": 270
       },
       "when": {
-        "part_east": "exporter_item",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_item_inactive",
-        "y": 270
-      },
-      "when": {
-        "part_east": "exporter_item",
-        "status": "inactive"
+        "part_east": "exporter_item"
       }
     },
     {
@@ -247,18 +117,7 @@
         "x": 270
       },
       "when": {
-        "part_down": "importer_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_fluid_inactive",
-        "x": 270
-      },
-      "when": {
-        "part_down": "importer_fluid",
-        "status": "inactive"
+        "part_down": "importer_fluid"
       }
     },
     {
@@ -267,18 +126,7 @@
         "x": 90
       },
       "when": {
-        "part_up": "importer_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_fluid_inactive",
-        "x": 90
-      },
-      "when": {
-        "part_up": "importer_fluid",
-        "status": "inactive"
+        "part_up": "importer_fluid"
       }
     },
     {
@@ -287,18 +135,7 @@
         "y": 180
       },
       "when": {
-        "part_north": "importer_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_fluid_inactive",
-        "y": 180
-      },
-      "when": {
-        "part_north": "importer_fluid",
-        "status": "inactive"
+        "part_north": "importer_fluid"
       }
     },
     {
@@ -306,17 +143,7 @@
         "model": "integratedtunnels:block/part_importer_fluid_active"
       },
       "when": {
-        "part_south": "importer_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_fluid_inactive"
-      },
-      "when": {
-        "part_south": "importer_fluid",
-        "status": "inactive"
+        "part_south": "importer_fluid"
       }
     },
     {
@@ -325,18 +152,7 @@
         "y": 90
       },
       "when": {
-        "part_west": "importer_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_fluid_inactive",
-        "y": 90
-      },
-      "when": {
-        "part_west": "importer_fluid",
-        "status": "inactive"
+        "part_west": "importer_fluid"
       }
     },
     {
@@ -345,18 +161,7 @@
         "y": 270
       },
       "when": {
-        "part_east": "importer_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_importer_fluid_inactive",
-        "y": 270
-      },
-      "when": {
-        "part_east": "importer_fluid",
-        "status": "inactive"
+        "part_east": "importer_fluid"
       }
     },
     {
@@ -365,18 +170,7 @@
         "x": 270
       },
       "when": {
-        "part_down": "exporter_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_fluid_inactive",
-        "x": 270
-      },
-      "when": {
-        "part_down": "exporter_fluid",
-        "status": "inactive"
+        "part_down": "exporter_fluid"
       }
     },
     {
@@ -385,18 +179,7 @@
         "x": 90
       },
       "when": {
-        "part_up": "exporter_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_fluid_inactive",
-        "x": 90
-      },
-      "when": {
-        "part_up": "exporter_fluid",
-        "status": "inactive"
+        "part_up": "exporter_fluid"
       }
     },
     {
@@ -405,18 +188,7 @@
         "y": 180
       },
       "when": {
-        "part_north": "exporter_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_fluid_inactive",
-        "y": 180
-      },
-      "when": {
-        "part_north": "exporter_fluid",
-        "status": "inactive"
+        "part_north": "exporter_fluid"
       }
     },
     {
@@ -424,17 +196,7 @@
         "model": "integratedtunnels:block/part_exporter_fluid_active"
       },
       "when": {
-        "part_south": "exporter_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_fluid_inactive"
-      },
-      "when": {
-        "part_south": "exporter_fluid",
-        "status": "inactive"
+        "part_south": "exporter_fluid"
       }
     },
     {
@@ -443,18 +205,7 @@
         "y": 90
       },
       "when": {
-        "part_west": "exporter_fluid",
-        "status": "active"
-      }
-    },
-    {
-      "apply": {
-        "model": "integratedtunnels:block/part_exporter_fluid_inactive",
-        "y": 90
-      },
-      "when": {
-        "part_west": "exporter_fluid",
-        "status": "inactive"
+        "part_west": "exporter_fluid"
       }
     },
     {
@@ -463,18 +214,60 @@
         "y": 270
       },
       "when": {
-        "part_east": "exporter_fluid",
-        "status": "active"
+        "part_east": "exporter_fluid"
       }
     },
     {
       "apply": {
-        "model": "integratedtunnels:block/part_exporter_fluid_inactive",
+        "model": "integratedtunnels:block/part_interface_item",
+        "x": 270
+      },
+      "when": {
+        "part_down": "interface_item"
+      }
+    },
+    {
+      "apply": {
+        "model": "integratedtunnels:block/part_interface_item",
+        "x": 90
+      },
+      "when": {
+        "part_up": "interface_item"
+      }
+    },
+    {
+      "apply": {
+        "model": "integratedtunnels:block/part_interface_item",
+        "y": 180
+      },
+      "when": {
+        "part_north": "interface_item"
+      }
+    },
+    {
+      "apply": {
+        "model": "integratedtunnels:block/part_interface_item"
+      },
+      "when": {
+        "part_south": "interface_item"
+      }
+    },
+    {
+      "apply": {
+        "model": "integratedtunnels:block/part_interface_item",
+        "y": 90
+      },
+      "when": {
+        "part_west": "interface_item"
+      }
+    },
+    {
+      "apply": {
+        "model": "integratedtunnels:block/part_interface_item",
         "y": 270
       },
       "when": {
-        "part_east": "exporter_fluid",
-        "status": "inactive"
+        "part_east": "interface_item"
       }
     }
   ]

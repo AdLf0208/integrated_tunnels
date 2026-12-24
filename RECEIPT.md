@@ -1,15 +1,15 @@
-# Package receipt — integratedtunnels 0.2.3
+# Package receipt — integratedtunnels 0.2.34
 
 | field | value |
 |---|---|
-| version | `0.2.3` |
+| version | `0.2.34` |
 | file | `integratedtunnels.hmod` |
-| bytes | 49,232 |
-| sha256 | `1dbd235c13792d22c1478643cc79b1b4f09bf418144f74883125d576dc176fa9` |
+| bytes | 152,663 |
+| sha256 | `f0ce705259bdc7e16feaf64e7f206e0ffc9bf9ce16a83c15b72f0eaa6f558916` |
 | source | this tag — the tree here is the source that produced the archive |
 | game | 26.3 |
-| horizon | `0a875da91dbb0fdcb7ba8c42c11341aa229af51a` |
-| horizon-mixins | `e59da9094f0c2fdda6c627fe9eff22dec6a906f0` |
+| horizon | `ee172b7b26ebc080a62d0914363e5e3c4de68c84` |
+| horizon-mixins | `4b21053b491513f3991272cca1898e39889de06c` |
 
 ## Verification of these exact bytes
 
