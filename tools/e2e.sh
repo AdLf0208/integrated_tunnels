@@ -319,8 +319,8 @@ export LC_ALL=C
 SELFTEST=${SELFTEST:-0}
 KEEP=${KEEP:-0}
 
-CLONE=/home/adlf/Desktop/all_the_mods_10_rust_rewrite
-PORT=$CLONE/ports/integratedtunnels
+CLONE=${CLONE:-$PWD}
+PORT=${PORT:-$CLONE}
 PIN_BIN=$CLONE/ports/_shared/bin/horizon-ee172b7
 CTL=${CTL:-$PIN_BIN/horizon-ctl}
 GAME=${GAME:-}
@@ -428,6 +428,13 @@ if [ "$SELFTEST" = 1 ]; then EXPECT_DB15_HOPPER=16; fi
 # store before the insert, which the filter must not accept).
 EXPECT_DB16=16
 if [ "$SELFTEST" = 1 ]; then EXPECT_DB16=8; fi
+# Phase DB17: the store under a restored filter that matches nothing and a
+# hopper below the face pulling from the exposed handler's empty listed slot
+# (SELFTEST asks for the dirt to leave despite the filter).
+EXPECT_DB17_STORE=8
+if [ "$SELFTEST" = 1 ]; then EXPECT_DB17_STORE=0; fi
+EXPECT_DB17_HOPPER=0
+if [ "$SELFTEST" = 1 ]; then EXPECT_DB17_HOPPER=8; fi
 # Phase DB6: the fluid id a removed filtering fluid interface restores
 # (SELFTEST asks for another id).
 EXPECT_CARRIED_FLUID=minecraft:water
@@ -599,11 +606,11 @@ arena() {
     # drops a survival player into the void (measured: the player died before
     # FFF3 and its bucket click hit a dead screen). DB15's stand at z=26 needs
     # it too (measured: run 51383742704 died there and its frame is the death
-    # screen), and DB16's hopper stand at z=28 (measured: run 51440286332's
-    # DB16 frame is the death screen).
-    ctl command "execute in minecraft:the_end run fill $((X0 - 8)) 100 -36 $((X0 + 12)) 100 30 minecraft:stone" >/dev/null
+    # screen), DB16's hopper stand at z=28 (measured: run 51440286332's
+    # DB16 frame is the death screen), and DB17's stand at z=32.
+    ctl command "execute in minecraft:the_end run fill $((X0 - 8)) 100 -36 $((X0 + 12)) 100 34 minecraft:stone" >/dev/null
     ctl wait 6 >/dev/null
-    ctl command "execute in minecraft:the_end run fill $((X0 - 8)) $Y -36 $((X0 + 12)) 108 30 minecraft:air" >/dev/null
+    ctl command "execute in minecraft:the_end run fill $((X0 - 8)) $Y -36 $((X0 + 12)) 108 34 minecraft:air" >/dev/null
     ctl wait 6 >/dev/null
     ctl command "execute in minecraft:the_end run kill @e[type=!player]" >/dev/null
     # No monsters may spawn during the run: the survival segments (part removal,
@@ -4455,8 +4462,117 @@ echo "== G: right-clicking a cable face with the Item Importer places the part =
     echo "  the empty slot the filtered view lists took the cobblestone; without the filter the dirt entry did" >&2
     ctl screenshot "$SHOT_DIR/restored-filter-empty-slot.png" >/dev/null
     echo "  screenshot: restored-filter-empty-slot.png (read-open by the agent, never committed)" >&2
+
+    # ---- The exposed handler's filtered view on the extract side while the
+    # filter matches nothing (top-up): DB15 pulled the matching cobblestone
+    # under a restored filter; here the store holds 8 dirt only and the
+    # restored cobblestone filter passes none of it. `filtered_slots` still
+    # lists one empty slot (runtime.rs:2056), and `InterfaceHandler::extract`
+    # reads `filtered_stack(&store, index, filter)` (cable.rs:1009-1012), which
+    # answers None for that slot, so a hopper below the down face pulls
+    # nothing. Clearing the filter makes the view list the dirt entry and the
+    # same hopper pulls the 8 dirt (the differential).
+    echo "== DB17: the filtered view's empty slot on the extract side =="
+    local DB17Z=30 DB17X=$X0 DB17Y=$((Y + 1)) DB17CY=$((Y + 2))
+    local DB17W=$((X0 + 4)) DB17HY=$((Y + 1))
+    local db17_reply db17_slot
+    ctl command "execute in minecraft:the_end run kill @e[type=item]" >/dev/null
+    ctl command "clear @s" >/dev/null
+    ctl command "execute in minecraft:the_end run fill $((DB17X - 2)) $Y $DB17Z $((DB17W + 3)) $((Y + 4)) $DB17Z minecraft:air" >/dev/null
+    ctl wait 5 >/dev/null
+    # Seed the work cable's store with 8 dirt only through a plain importer on
+    # its west face (the chest empties into the store; no cobblestone enters).
+    set_block "$DB17W" "$DB17CY" "$DB17Z" "integratedtunnels:tunnel_cable[part_west=importer_item]"
+    set_block "$((DB17W - 1))" "$DB17CY" "$DB17Z" "minecraft:chest"
+    ctl container "$((DB17W - 1))" "$DB17CY" "$DB17Z" minecraft:dirt 8 >/dev/null
+    ctl wait 200 >/dev/null
+    info "$DB17W" "$DB17CY" "$DB17Z"
+    expect_store 8 "DB17 (the store holds the hopper's 8 dirt)"
+    case "$STORE_LINE" in
+        *"minecraft:dirt x8"*) ;;
+        *) fail "DB17: the store does not hold the 8 dirt: $STORE_LINE" ;;
+    esac
+    set_part "$DB17W" "$DB17CY" "$DB17Z" west none
+    ctl command "execute in minecraft:the_end run setblock $((DB17W - 1)) $DB17CY $DB17Z minecraft:air" >/dev/null
+    # A cobblestone filter is set on a second cable's filtering interface and
+    # carried back through the real removal/placement path.
+    set_block "$DB17X" "$DB17Y" "$DB17Z" "integratedtunnels:tunnel_cable"
+    set_part "$DB17X" "$DB17Y" "$DB17Z" west interface_filter_item
+    db17_reply=$(filter_reply "$DB17X" "$DB17Y" "$DB17Z" west minecraft:cobblestone)
+    case "$db17_reply" in
+        *"filter minecraft:cobblestone on the west side"*) ;;
+        *) fail "DB17: the cobblestone filter was not set: $db17_reply" ;;
+    esac
+    ctl command "gamemode survival @s" >/dev/null
+    ctl command "item replace entity @s hotbar.0 with minecraft:air" >/dev/null
+    ctl select 1 >/dev/null
+    ctl command "execute in minecraft:the_end run tp @s $((DB17X - 1)).5 $Y ${DB17Z}.5" >/dev/null
+    ctl wait 8 >/dev/null
+    ctl look-at-block "$DB17X" "$DB17Y" "$DB17Z" west >/dev/null
+    ctl interact "$DB17X" "$DB17Y" "$DB17Z" west --sneak >/dev/null
+    ctl wait 8 >/dev/null
+    info "$DB17X" "$DB17Y" "$DB17Z"
+    case "$PARTS_LINE" in
+        *west=none*) ;;
+        *) fail "DB17: the item interface is still on the face: $PARTS_LINE" ;;
+    esac
+    db17_slot=$(part_slot integratedtunnels:part_interface_filter_item)
+    [ -n "$db17_slot" ] || fail "DB17: the removed filtering item interface was not returned"
+    carries_component integratedtunnels:part_interface_filter_item "$EXPECT_RESTORED_ITEM" \
+        || fail "DB17: the returned item interface carries no filter '$EXPECT_RESTORED_ITEM'$SELFTEST_MARK"
+    if [ "$db17_slot" != 0 ]; then
+        ctl command "item replace entity @s hotbar.0 with air" >/dev/null
+        ctl command "item replace entity @s hotbar.0 from entity @s $(slot_arg "$db17_slot")" >/dev/null
+    fi
+    ctl select 1 >/dev/null
+    ctl command "execute in minecraft:the_end run tp @s ${DB17W}.5 $Y ${DB17Z}.5" >/dev/null
+    ctl wait 8 >/dev/null
+    ctl look-at-block "$DB17W" "$DB17CY" "$DB17Z" down >/dev/null
+    ctl interact "$DB17W" "$DB17CY" "$DB17Z" down >/dev/null
+    ctl wait 8 >/dev/null
+    info "$DB17W" "$DB17CY" "$DB17Z"
+    case "$PARTS_LINE" in
+        *down=interface_filter_item*) ;;
+        *) fail "DB17: the carried interface is not on the down face: $PARTS_LINE" ;;
+    esac
+    case "$FILTERS_LINE" in
+        *"down=$EXPECT_RESTORED_ITEM"*) ;;
+        *) fail "DB17: the item filter did not travel through the removal: ${FILTERS_LINE:-no filters line}$SELFTEST_MARK" ;;
+    esac
+    expect_store 8 "DB17 (the restored filter leaves the 8 dirt in the store)"
+    # The hopper below the down face is the same external extract driver DB15
+    # proved. The view lists one empty slot, so it must take nothing.
+    ctl command "gamemode creative @s" >/dev/null
+    ctl command "execute in minecraft:the_end run tp @s ${DB17W}.5 $Y $((DB17Z + 2)).5" >/dev/null
+    set_block "$DB17W" "$DB17HY" "$DB17Z" "minecraft:hopper[facing=down]"
+    ctl wait 200 >/dev/null
+    info "$DB17W" "$DB17CY" "$DB17Z"
+    expect_store "$EXPECT_DB17_STORE" "DB17 (the hopper pulls nothing from the empty listed slot)$SELFTEST_MARK"
+    case "$STORE_LINE" in
+        *"minecraft:dirt x8"*) ;;
+        *) fail "DB17: the store lost its 8 dirt under the restored filter: $STORE_LINE" ;;
+    esac
+    [ "$(total "$DB17W" "$DB17HY" "$DB17Z")" = "$EXPECT_DB17_HOPPER" ] \
+        || fail "DB17: the hopper holds $(total "$DB17W" "$DB17HY" "$DB17Z"), expected $EXPECT_DB17_HOPPER$SELFTEST_MARK"
+    echo "  the empty slot the filtered view lists let the hopper pull nothing" >&2
+    # Clearing the filter makes the view list the dirt entry: the same hopper
+    # now pulls the 8 dirt (the differential).
+    db17_reply=$(filter_reply "$DB17W" "$DB17CY" "$DB17Z" down none)
+    case "$db17_reply" in
+        *"filter cleared"*) ;;
+        *) fail "DB17: the filter command did not clear the restored filter: $db17_reply" ;;
+    esac
+    ctl wait 200 >/dev/null
+    info "$DB17W" "$DB17CY" "$DB17Z"
+    expect_store 0 "DB17 (the dirt left once the filter was cleared)"
+    has "$DB17W" "$DB17HY" "$DB17Z" minecraft:dirt 8
+    [ "$(total "$DB17W" "$DB17HY" "$DB17Z")" = 8 ] \
+        || fail "DB17: the hopper holds $(total "$DB17W" "$DB17HY" "$DB17Z"), expected the 8 dirt$SELFTEST_MARK"
+    echo "  with the restored filter cleared the hopper pulled the dirt: the filter was the restriction" >&2
+    ctl screenshot "$SHOT_DIR/restored-filter-empty-extract.png" >/dev/null
+    echo "  screenshot: restored-filter-empty-extract.png (read-open by the agent, never committed)" >&2
 }
 
 launch
 run
-echo "PASS: an Item Importer pulled a chest into the tunnel network's store at a bounded rate, an Item Exporter handed it to a second chest without losing any (${EXPECT_CONSERVED}), a Fluid Importer drained a full cauldron into the network's fluid channel and a Fluid Exporter filled a second cauldron from it (1000 mB), removing either part stopped its half of the loop, an Item Interface attached a chest to the channel as a source while its exposed handler took a hopper's items in and gave them back out, a World Item Importer picked a dropped cobblestone off its face into the store while a World Item Exporter dropped it back into the world (and with no world part the entity stayed and the store stayed empty), a World Block Importer broke the block on its face into the store while a World Block Exporter placed it back (the face-none differential moved nothing), a Player Simulator made the simulated player's inventory a position of the channel: an importer's 8 items reached it, and with the part removed the exporter moved nothing while with it back the player's 8 left for a chest, a World Fluid Importer drained a cauldron into the fluid channel while a World Fluid Exporter filled another cauldron back from it (the face-none differential left both cauldrons and the channel unchanged), a Fluid Interface attached the cauldron on its face to the fluid channel as a source for an exporter while the FLUIDS handler the cable exposes there moved a bucket's fluid in and back out of the channel (the no-interface differential moved nothing), and a Filtering Item Interface took only the filtered item from the chest on its face while the unfiltered rig took both, and its exposed handler refused a hopper's non-matching stack while accepting a matching one, and a Filtering Fluid Interface took only the matching fluid from the tank on its face (the unfiltered rig took it too) while its exposed FLUIDS handler refused a non-matching bucket and accepted it after the filter was cleared, and a part removed from its cable face by a sneak click returned its item to the player (the same click with no part returned nothing) while a part with no container behind its face reported status error, the same face on a chest active and on a stone block error again, and an empty-hand click on a part's face opened its settings menu: the filter slot set a filtering item interface's filter from the cursor and cleared it again, an exporter then took only the filtered item while the other stayed, and clearing the filter let it through, while the same click on a face with no part opened nothing, and an Energy Importer drained a charged energy terminal into the network's energy channel while an Energy Exporter filled a second terminal from it (the no-exporter differential kept the channel and left the sink empty), and an Energy Interface attached a charged terminal to the energy channel while an Energy Exporter filled a second terminal from it (the no-interface differential kept both), and a Filtering Energy Interface with a range above the terminal's amount passed nothing while clearing the range let the energy through, and a component-carrying stick imported into the network store survived save + quit + relaunch of the same world: the readout still named its component and the exporter handed it to a sink chest carrying its custom name while a plain stick beside it carried none, and the fluid channel, the energy channel and the simulated player's inventory survived save + quit + relaunch of the same world: the readout read 1000 mB, 5000 FE and 8 items back and an exporter handed the restored inventory to a chest, and a two-cable network shared one store: a cable joining below its root adopted it (both readouts named the same line and the root's block entity held it), the exporter on the far cable handed it on, and after the link broke each piece read only its own store (a rejoin merged 8 + 5 into 13), and the network's fluid and energy channels were adopted on the root as the store was: a joined network read the far cable's 1000 mB and 5000 FE on its root, a break left them there while the other piece read its own zeros, and the other piece's refill stayed separate, and a player's survival break of a cable carrying an Item Importer on its state and a World Item Importer in its block entity dropped each part item beside the cable while a cable with no part dropped only the cable, and a dropped filtering interface's saved filter travelled on its item: picked up from the survival break and placed on another cable, the readout named the carried item filter and the energy range again while a freshly given part item restored none, and a part removed by a sneak click returned its item carrying its saved filter (the face left clean): placing it on another cable restored the filter while a freshly given part item restored none, and the removed energy interface's restored range still filtered: a ${ENERGY_CHARGE} FE terminal on its new face stayed put under 100..200 and drained once the range was cleared, while a freshly given energy interface restored no range, and the removed fluid filtering interface's filter restored on re-placement: the returned item kept minecraft:water through /item replace, the readout on another cable named filters west=minecraft:water with status error while its face was air and inactive once a water cauldron stood there, while a freshly given fluid interface restored no filter, and the restored fluid filter was operative: a Fluid Exporter moved no water from a full cauldron on its face under a lava filter, and clearing it emptied the cauldron into the sink), and the restored energy range gated the exposed ENERGY handler: a 50 FE insert stayed out under 100..200 (the channel read 0), the same command entered after the range was cleared (50 FE), and a freshly given interface accepted another 50 (100 FE), and the restored range's boundary on the energy interface face: a 150 FE face terminal drained under 100..200, stayed once the range narrowed to 100..120, and drained again after the clear, and an importer pull through the restored interface handler created no FE: the channel holding 150 FE still read 150 after the pull, with the range set and after it was cleared, and an Item Importer's pull through an item interface's exposed ITEMS handler left the network store at the 8 items it held, not the doubled store the stale local copy produced, with the importer's face none as the differential, and a Fluid Importer's pull through a fluid interface's exposed FLUIDS handler left the fluid channel at the 1000 mB it held, not the doubled channel the stale local copy produced, with the importer's face none as the differential, and the restored item filter gated the hopper on the exposed ITEMS handler's extract side: the hopper below pulled only the filtered cobblestone while the store kept its dirt, and clearing the filter let the dirt leave too, and the filtered slot view listed one empty slot while the filter matched no stored entry and the store held dirt only, so a hopper above put cobblestone there (dirt 8 + cobblestone 8), while with the filter cleared the hopper's dirt merged into the dirt entry the view lists instead (dirt 16 + cobblestone 8))"
+echo "PASS: an Item Importer pulled a chest into the tunnel network's store at a bounded rate, an Item Exporter handed it to a second chest without losing any (${EXPECT_CONSERVED}), a Fluid Importer drained a full cauldron into the network's fluid channel and a Fluid Exporter filled a second cauldron from it (1000 mB), removing either part stopped its half of the loop, an Item Interface attached a chest to the channel as a source while its exposed handler took a hopper's items in and gave them back out, a World Item Importer picked a dropped cobblestone off its face into the store while a World Item Exporter dropped it back into the world (and with no world part the entity stayed and the store stayed empty), a World Block Importer broke the block on its face into the store while a World Block Exporter placed it back (the face-none differential moved nothing), a Player Simulator made the simulated player's inventory a position of the channel: an importer's 8 items reached it, and with the part removed the exporter moved nothing while with it back the player's 8 left for a chest, a World Fluid Importer drained a cauldron into the fluid channel while a World Fluid Exporter filled another cauldron back from it (the face-none differential left both cauldrons and the channel unchanged), a Fluid Interface attached the cauldron on its face to the fluid channel as a source for an exporter while the FLUIDS handler the cable exposes there moved a bucket's fluid in and back out of the channel (the no-interface differential moved nothing), and a Filtering Item Interface took only the filtered item from the chest on its face while the unfiltered rig took both, and its exposed handler refused a hopper's non-matching stack while accepting a matching one, and a Filtering Fluid Interface took only the matching fluid from the tank on its face (the unfiltered rig took it too) while its exposed FLUIDS handler refused a non-matching bucket and accepted it after the filter was cleared, and a part removed from its cable face by a sneak click returned its item to the player (the same click with no part returned nothing) while a part with no container behind its face reported status error, the same face on a chest active and on a stone block error again, and an empty-hand click on a part's face opened its settings menu: the filter slot set a filtering item interface's filter from the cursor and cleared it again, an exporter then took only the filtered item while the other stayed, and clearing the filter let it through, while the same click on a face with no part opened nothing, and an Energy Importer drained a charged energy terminal into the network's energy channel while an Energy Exporter filled a second terminal from it (the no-exporter differential kept the channel and left the sink empty), and an Energy Interface attached a charged terminal to the energy channel while an Energy Exporter filled a second terminal from it (the no-interface differential kept both), and a Filtering Energy Interface with a range above the terminal's amount passed nothing while clearing the range let the energy through, and a component-carrying stick imported into the network store survived save + quit + relaunch of the same world: the readout still named its component and the exporter handed it to a sink chest carrying its custom name while a plain stick beside it carried none, and the fluid channel, the energy channel and the simulated player's inventory survived save + quit + relaunch of the same world: the readout read 1000 mB, 5000 FE and 8 items back and an exporter handed the restored inventory to a chest, and a two-cable network shared one store: a cable joining below its root adopted it (both readouts named the same line and the root's block entity held it), the exporter on the far cable handed it on, and after the link broke each piece read only its own store (a rejoin merged 8 + 5 into 13), and the network's fluid and energy channels were adopted on the root as the store was: a joined network read the far cable's 1000 mB and 5000 FE on its root, a break left them there while the other piece read its own zeros, and the other piece's refill stayed separate, and a player's survival break of a cable carrying an Item Importer on its state and a World Item Importer in its block entity dropped each part item beside the cable while a cable with no part dropped only the cable, and a dropped filtering interface's saved filter travelled on its item: picked up from the survival break and placed on another cable, the readout named the carried item filter and the energy range again while a freshly given part item restored none, and a part removed by a sneak click returned its item carrying its saved filter (the face left clean): placing it on another cable restored the filter while a freshly given part item restored none, and the removed energy interface's restored range still filtered: a ${ENERGY_CHARGE} FE terminal on its new face stayed put under 100..200 and drained once the range was cleared, while a freshly given energy interface restored no range, and the removed fluid filtering interface's filter restored on re-placement: the returned item kept minecraft:water through /item replace, the readout on another cable named filters west=minecraft:water with status error while its face was air and inactive once a water cauldron stood there, while a freshly given fluid interface restored no filter, and the restored fluid filter was operative: a Fluid Exporter moved no water from a full cauldron on its face under a lava filter, and clearing it emptied the cauldron into the sink), and the restored energy range gated the exposed ENERGY handler: a 50 FE insert stayed out under 100..200 (the channel read 0), the same command entered after the range was cleared (50 FE), and a freshly given interface accepted another 50 (100 FE), and the restored range's boundary on the energy interface face: a 150 FE face terminal drained under 100..200, stayed once the range narrowed to 100..120, and drained again after the clear, and an importer pull through the restored interface handler created no FE: the channel holding 150 FE still read 150 after the pull, with the range set and after it was cleared, and an Item Importer's pull through an item interface's exposed ITEMS handler left the network store at the 8 items it held, not the doubled store the stale local copy produced, with the importer's face none as the differential, and a Fluid Importer's pull through a fluid interface's exposed FLUIDS handler left the fluid channel at the 1000 mB it held, not the doubled channel the stale local copy produced, with the importer's face none as the differential, and the restored item filter gated the hopper on the exposed ITEMS handler's extract side: the hopper below pulled only the filtered cobblestone while the store kept its dirt, and clearing the filter let the dirt leave too, and the filtered slot view listed one empty slot while the filter matched no stored entry and the store held dirt only, so a hopper above put cobblestone there (dirt 8 + cobblestone 8), while with the filter cleared the hopper's dirt merged into the dirt entry the view lists instead (dirt 16 + cobblestone 8), and the filtered view's empty listed slot on the extract side let a hopper below the down face pull nothing while the store kept its 8 dirt, and clearing the filter let the same hopper pull the 8 dirt)"
